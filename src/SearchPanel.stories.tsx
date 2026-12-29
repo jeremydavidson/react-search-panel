@@ -247,3 +247,29 @@ export const ClearButtonSmall: Story = {
     <StatefulSearchPanel {...args} initialValue="Default input" />
   ),
 }
+
+const SearchPanelForm = (args: ComponentProps<typeof SearchPanel>) => {
+  const [submissions, setSubmissions] = useState(0)
+  return (
+    <form
+      aria-label="Example form"
+      onSubmit={(event) => {
+        event.preventDefault()
+        setSubmissions((count) => count + 1)
+      }}
+    >
+      <StatefulSearchPanel {...args} />
+      <button type="submit">Submit form</button>
+      <output>Submissions: {submissions}</output>
+    </form>
+  )
+}
+
+export const EmbeddedInForm: Story = {
+  args: {
+    chips: true,
+    clearLabel: "Clear search",
+    variant: SearchPanelVariant.checkbox,
+  },
+  render: (args) => <SearchPanelForm {...args} />,
+}

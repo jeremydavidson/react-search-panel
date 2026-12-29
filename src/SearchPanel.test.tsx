@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import type { FormEvent } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { SearchPanel, type SearchPanelChoice,SearchPanelVariant } from "."
@@ -422,5 +423,57 @@ describe("SearchPanel edge cases", () => {
     )
 
     expect(screen.getByText("Mock choice 1")).toBeInTheDocument()
+  })
+})
+
+describe("SearchPanel in a consumer form", () => {
+  it("does not create a form when rendered on its own", () => {
+    const { container } = render(
+      <SearchPanel
+        choices={mockChoices}
+        onChange={mockHandleChange}
+        onSelectionChange={mockHandleSelectionChange}
+        placeholder="Search"
+        value=""
+      />,
+    )
+    expect(container.querySelector("form")).toBeNull()
+  })
+
+  it("leaves submission to the parent form", async () => {
+    const submit = vi.fn((event: FormEvent) => event.preventDefault())
+    const { container } = render(
+      <form aria-label="Consumer form" onSubmit={submit}>
+        <SearchPanel
+          chips
+          choices={mockChoices}
+          clearLabel="Clear search"
+          onChange={mockHandleChange}
+          onClear={mockOnClear}
+          onSelectionChange={mockHandleSelectionChange}
+          placeholder="Search"
+          value="query"
+          variant={SearchPanelVariant.checkbox}
+        />
+        <button type="submit">Submit form</button>
+      </form>,
+    )
+    const form = screen.getByRole("form", { name: "Consumer form" })
+    const input = screen.getByPlaceholderText("Search")
+
+    expect(container.querySelectorAll("form")).toHaveLength(1)
+    expect(input.closest("form")).toBe(form)
+
+    fireEvent.focus(input)
+    fireEvent.click(await screen.findByText("Mock choice 1"))
+    expect(mockHandleSelectionChange).toHaveBeenCalledWith([mockChoice1])
+    fireEvent.click(screen.getByTitle("Delete Mock choice 1"))
+    expect(mockHandleSelectionChange).toHaveBeenLastCalledWith([])
+    fireEvent.click(screen.getByTitle("Clear search"))
+    expect(mockOnClear).toHaveBeenCalled()
+    expect(submit).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole("button", { name: "Submit form" }))
+    expect(submit).toHaveBeenCalledOnce()
   })
 })

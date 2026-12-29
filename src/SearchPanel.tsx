@@ -322,7 +322,7 @@ export const SearchPanel = (props: SearchPanelProps) => {
 
   return (
     <div style={{ width: actualWidth ? `${actualWidth}px` : undefined }}>
-      <form
+      <div
         className={`
           ${className}
           ${styles.topContainer}
@@ -453,7 +453,7 @@ export const SearchPanel = (props: SearchPanelProps) => {
             </fieldset>
           </div>
         ) : null}
-      </form>
+      </div>
       {chips ? (
         <div className={styles.chipContainer}>
           {selectedChoices.map((choice) => (
